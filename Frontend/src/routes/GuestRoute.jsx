@@ -2,23 +2,30 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useSelector } from "react-redux";
 
+const DASHBOARD_APP_URL =
+  import.meta.env.VITE_DASHBOARD_APP_URL || "http://localhost:5174";
+
+const roleDashboardRoutes = {
+  super_admin: "/super-admin/dashboard",
+  hospital_admin: "/hospital/dashboard",
+  receptionist: "/hospital/dashboard",
+  doctor: "/doctor/dashboard",
+};
+
 function GuestRoute() {
   const { isAuthenticated, user } = useSelector(
     (state) => state.auth
   );
 
   if (isAuthenticated) {
-    const userRole = user?.role;
+    const destination = roleDashboardRoutes[user?.role];
 
-    if (userRole === "super_admin") {
-      return <Navigate to="/super-admin/dashboard" replace />;
+    if (destination) {
+      window.location.replace(`${DASHBOARD_APP_URL}${destination}`);
+      return null;
     }
 
-    if (userRole === "doctor") {
-      return <Navigate to="/doctor/dashboard" replace />;
-    }
-
-    return <Navigate to="/hospital/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

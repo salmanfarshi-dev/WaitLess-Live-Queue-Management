@@ -15,7 +15,8 @@ function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-
+const DASHBOARD_APP_URL =
+  import.meta.env.VITE_DASHBOARD_APP_URL || "http://localhost:5174";
   const { loading, error } = useSelector((state) => state.auth);
 
   const emailVerified = location.state?.emailVerified === true;
@@ -42,36 +43,41 @@ function Login() {
     }
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setEmailNotVerified(false);
+ 
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  setEmailNotVerified(false);
 
-    try {
-      const user = await dispatch(login(formData)).unwrap();
+  try {
+    const user = await dispatch(login(formData)).unwrap();
 
-      const roleRoutes = {
-        super_admin: "/super-admin/dashboard",
-        hospital_admin: "/hospital/dashboard",
-        receptionist: "/hospital/dashboard",
-        doctor: "/doctor/dashboard",
-      };
+    const roleRoutes = {
+      super_admin: "/super-admin/dashboard",
+      hospital_admin: "/hospital/dashboard",
+      receptionist: "/hospital/dashboard",
+      doctor: "/doctor/dashboard",
+    };
 
-      const destination = roleRoutes[user.role] || "/";
+    const destination =
+      location.state?.from?.pathname ||
+      roleRoutes[user.role] ||
+      "/";
 
-      navigate(location.state?.from?.pathname || destination, {
-        replace: true,
-      });
-    } catch (loginError) {
-      const errorMessage =
-        typeof loginError === "string"
-          ? loginError
-          : loginError?.message || "";
+    window.location.replace(
+      `${DASHBOARD_APP_URL}${destination}`
+    );
+  } catch (loginError) {
+    const errorMessage =
+      typeof loginError === "string"
+        ? loginError
+        : loginError?.message || "";
 
-      if (errorMessage.toLowerCase().includes("verify")) {
-        setEmailNotVerified(true);
-      }
+    if (errorMessage.toLowerCase().includes("verify")) {
+      setEmailNotVerified(true);
     }
-  };
+  }
+};
+
 
   return (
     <div className="w-full">
