@@ -20,6 +20,21 @@ const {
 
 const sendEmail = require("../../utils/sendEmail");
 
+// Escape HTML to prevent HTML injection in email templates.
+const escapeHtml = (value = "") => {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
+};
+
 // Register
 
 
@@ -105,12 +120,12 @@ const register = async (req, res) => {
     }
 
     const verificationUrl = `${frontendUrl.replace(/\/$/, "")}/verify-email/${verificationToken}`;
-
+const safeName = escapeHtml(user.name);
     try {
       await sendEmail({
         to: user.email,
         subject: "Verify Your WaitLess Email Address",
-        textContent: `Hello ${user.name},
+        textContent: `Hello ${safeName},
 
 Thank you for registering with WaitLess.
 
@@ -124,7 +139,7 @@ If you did not create this account, please ignore this email.`,
         htmlContent: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; color: #334155;">
             <h2 style="color: #102a43;">Verify Your Email Address</h2>
-            <p>Hello ${user.name},</p>
+            <p>Hello ${safeName},</p>
             <p>Thank you for creating your WaitLess account.</p>
             <p>Please verify your email address to activate your account.</p>
             <p style="margin: 30px 0;">
@@ -416,12 +431,12 @@ const forgotPassword = async (req, res) => {
     }
 
     const resetUrl = `${frontendUrl.replace(/\/$/, "")}/reset-password/${resetToken}`;
-
+const safeName = escapeHtml(user.name);
     try {
       await sendEmail({
         to: user.email,
         subject: "Reset Your WaitLess Password",
-        textContent: `Hello ${user.name},
+        textContent: `Hello ${safeName},
 
 We received a request to reset your WaitLess password.
 
@@ -432,7 +447,7 @@ This link expires in 15 minutes. If you did not request this, please ignore this
         htmlContent: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; color: #334155;">
             <h2 style="color: #102a43;">Reset Your WaitLess Password</h2>
-            <p>Hello ${user.name},</p>
+            <p>Hello ${safeName},</p>
             <p>We received a request to reset your WaitLess account password.</p>
             <p style="margin: 30px 0;">
               <a href="${resetUrl}" style="background: #2563eb; color: #ffffff; padding: 14px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
@@ -650,7 +665,7 @@ const verifyEmail = async (req, res) => {
 const resendVerificationEmail = async (req, res) => {
   const successMessage =
     "If an unverified account exists with this email, a verification link will be sent.";
-
+  let tokenHash;
   try {
     const { email } = req.body;
 
@@ -676,6 +691,7 @@ const resendVerificationEmail = async (req, res) => {
       });
     }
 
+    // Invalidate previous unused verification tokens.
     await EmailVerificationToken.deleteMany({
       userId: user._id,
       usedAt: null,
@@ -704,11 +720,10 @@ const resendVerificationEmail = async (req, res) => {
 
     const verificationUrl = `${frontendUrl.replace(/\/$/, "")}/verify-email/${verificationToken}`;
 
-    try {
-      await sendEmail({
-        to: user.email,
-        subject: "Verify Your WaitLess Email Address",
-        textContent: `Hello ${user.name},
+    await sendEmail({
+      to: user.email,
+      subject: "Verify Your WaitLess Email Address",
+      textContent: `Hello ${user.name},
 
 Please verify your WaitLess email address using this link:
 
@@ -717,27 +732,23 @@ ${verificationUrl}
 This link expires in 24 hours.
 
 If you did not request this email, please ignore it.`,
-        htmlContent: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; color: #334155;">
-            <h2 style="color: #102a43;">Verify Your Email Address</h2>
-            <p>Hello ${user.name},</p>
-            <p>Please verify your email address to activate your WaitLess account.</p>
-            <p style="margin: 30px 0;">
-              <a href="${verificationUrl}" style="background: #2563eb; color: #ffffff; padding: 14px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
-                Verify Email Address
-              </a>
-            </p>
-            <p>This link expires in <strong>24 hours</strong>.</p>
-            <p>If you did not request this email, please ignore it.</p>
-            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 25px 0;" />
-            <p style="font-size: 12px; color: #64748b;">WaitLess — Your Time Matters.</p>
-          </div>
-        `,
-      });
-    } catch (emailError) {
-      await EmailVerificationToken.deleteOne({ tokenHash });
-      throw emailError;
-    }
+      htmlContent: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 30px; color: #334155;">
+          <h2 style="color: #102a43;">Verify Your Email Address</h2>
+          <p>Hello,</p>
+          <p>Please verify your WaitLess email address to activate your account.</p>
+          <p style="margin: 30px 0;">
+            <a href="${verificationUrl}" style="background: #2563eb; color: #ffffff; padding: 14px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">
+              Verify Email Address
+            </a>
+          </p>
+          <p>This link expires in <strong>24 hours</strong>.</p>
+          <p>If you did not request this email, please ignore it.</p>
+          <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 25px 0;" />
+          <p style="font-size: 12px; color: #64748b;">WaitLess — Your Time Matters.</p>
+        </div>
+      `,
+    });
 
     return res.status(200).json({
       success: true,
@@ -746,10 +757,20 @@ If you did not request this email, please ignore it.`,
   } catch (error) {
     console.error("Resend Verification Email Error:", error);
 
-    // Keep the response generic to avoid revealing account existence.
-    return res.status(200).json({
-      success: true,
-      message: successMessage,
+    // Remove the newly generated token if email delivery failed.
+    // This also handles errors after token creation.
+    if (typeof tokenHash !== "undefined") {
+      await EmailVerificationToken.deleteOne({ tokenHash }).catch(
+        (deleteError) => {
+          console.error("Verification Token Cleanup Error:", deleteError);
+        }
+      );
+    }
+
+    return res.status(503).json({
+      success: false,
+      message:
+        "Unable to send the verification email right now. Please try again later.",
     });
   }
 };

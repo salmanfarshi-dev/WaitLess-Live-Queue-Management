@@ -27,7 +27,6 @@ function VerifyEmail() {
     const confirmEmail = async () => {
       try {
         const response = await verifyEmail(token);
-
         setStatus("success");
         setMessage(response.message);
       } catch (error) {
@@ -48,7 +47,9 @@ function VerifyEmail() {
     setResendMessage("");
     setResendError("");
 
-    if (!email.trim()) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail) {
       setResendError("Please enter your email address.");
       return;
     }
@@ -56,15 +57,12 @@ function VerifyEmail() {
     setResendLoading(true);
 
     try {
-      const response = await resendVerificationEmail(
-        email.trim().toLowerCase(),
-      );
-
+      const response = await resendVerificationEmail(normalizedEmail);
       setResendMessage(response.message);
     } catch (error) {
       setResendError(
         error.response?.data?.message ||
-          "Unable to process your request. Please try again.",
+          "Unable to process your request. Please try again later.",
       );
     } finally {
       setResendLoading(false);
@@ -92,19 +90,16 @@ function VerifyEmail() {
         <p className="mt-2 text-sm leading-6 text-muted">
           {status === "loading" &&
             "Please wait while we verify your email address."}
-
           {status === "success" &&
             "Your email address has been successfully verified."}
-
           {status === "error" && "We could not verify your email address."}
-
           {status === "pending" &&
             "Check your inbox and follow the verification link to activate your WaitLess account."}
         </p>
       </div>
 
       {status === "loading" && (
-        <div className="flex justify-center py-6">
+        <div role="status" className="flex justify-center py-6">
           <FiRefreshCw className="h-7 w-7 animate-spin text-primary" />
         </div>
       )}
@@ -125,12 +120,15 @@ function VerifyEmail() {
       {status === "success" ? (
         <Link
           to="/login"
-          state={{ emailVerified: true, registeredEmail: email }}
+          state={{
+            emailVerified: true,
+            registeredEmail: email,
+          }}
           className="flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
         >
           Continue to Sign In
         </Link>
-      ) : (
+      ) : status !== "loading" ? (
         <div className="space-y-5">
           <form onSubmit={handleResend} className="space-y-4">
             <div>
@@ -156,7 +154,8 @@ function VerifyEmail() {
                   placeholder="Enter your registered email"
                   autoComplete="email"
                   required
-                  className="w-full rounded-xl border border-border bg-surface py-3 pl-11 pr-4 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
+                  disabled={resendLoading}
+                  className="w-full rounded-xl border border-border bg-surface py-3 pl-11 pr-4 text-sm text-text outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:opacity-60"
                 />
               </div>
             </div>
@@ -194,7 +193,7 @@ function VerifyEmail() {
             Your account remains inactive until your email is verified.
           </div>
         </div>
-      )}
+      ) : null}
 
       <p className="mt-7 text-center text-sm text-muted">
         Already verified?{" "}
