@@ -2,12 +2,13 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./ProtectedRoute";
+import HospitalDashboardLayout from "../layouts/HospitalDashboardLayout";
+import HospitalOverview from "../pages/hospital/HospitalOverview";
 
-// Temporary dashboard pages
 function DashboardHome({ title }) {
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold text-slate-900">
+    <div>
+      <h1 className="text-2xl font-bold text-[#102A43]">
         {title}
       </h1>
       <p className="mt-2 text-sm text-slate-500">
@@ -36,10 +37,47 @@ function AppRoutes() {
           />
         }
       >
-        <Route
-          path="/hospital/dashboard"
-          element={<DashboardHome title="Hospital Dashboard" />}
-        />
+        <Route element={<HospitalDashboardLayout />}>
+          <Route
+            path="/hospital/dashboard"
+            element={<HospitalOverview />}
+          />
+
+          <Route
+            path="/hospital/queue"
+            element={<DashboardHome title="Live Queue" />}
+          />
+
+          <Route
+            path="/hospital/appointments"
+            element={<DashboardHome title="Appointments" />}
+          />
+
+          <Route
+            path="/hospital/patients"
+            element={<DashboardHome title="Patients" />}
+          />
+
+          <Route
+            path="/hospital/doctors"
+            element={<DashboardHome title="Doctors & Staff" />}
+          />
+
+          <Route
+            path="/hospital/services"
+            element={<DashboardHome title="Services" />}
+          />
+
+          <Route
+            path="/hospital/analytics"
+            element={<DashboardHome title="Analytics" />}
+          />
+
+          <Route
+            path="/hospital/settings"
+            element={<DashboardHome title="Settings" />}
+          />
+        </Route>
       </Route>
 
       {/* Doctor */}
@@ -51,7 +89,10 @@ function AppRoutes() {
       </Route>
 
       {/* Default Route */}
-      <Route path="/" element={<Navigate to="/hospital/dashboard" replace />} />
+      <Route
+        path="/"
+        element={<Navigate to="/hospital/dashboard" replace />}
+      />
 
       {/* 404 */}
       <Route
