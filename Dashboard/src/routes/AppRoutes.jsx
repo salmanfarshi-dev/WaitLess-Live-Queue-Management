@@ -4,6 +4,9 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import HospitalDashboardLayout from "../layouts/HospitalDashboardLayout";
 import HospitalOverview from "../pages/hospital/HospitalOverview";
+import HospitalQueue from "../pages/hospital/HospitalQueue";
+import HospitalAppointments from "../pages/hospital/HospitalAppointments";
+
 
 function DashboardHome({ title }) {
   return (
@@ -43,15 +46,9 @@ function AppRoutes() {
             element={<HospitalOverview />}
           />
 
-          <Route
-            path="/hospital/queue"
-            element={<DashboardHome title="Live Queue" />}
-          />
+         <Route path="/hospital/queue" element={<HospitalQueue />} />
 
-          <Route
-            path="/hospital/appointments"
-            element={<DashboardHome title="Appointments" />}
-          />
+         <Route path="/hospital/appointments" element={<HospitalAppointments />} />
 
           <Route
             path="/hospital/patients"
