@@ -1,12 +1,18 @@
 
 import { Routes, Route, Navigate } from "react-router-dom";
-
+import HospitalPatients from "../pages/hospital/HospitalPatients";
 import ProtectedRoute from "./ProtectedRoute";
 import HospitalDashboardLayout from "../layouts/HospitalDashboardLayout";
 import HospitalOverview from "../pages/hospital/HospitalOverview";
 import HospitalQueue from "../pages/hospital/HospitalQueue";
 import HospitalAppointments from "../pages/hospital/HospitalAppointments";
-
+import HospitalDoctors from "../pages/hospital/HospitalDoctors";
+import HospitalServices from "../pages/hospital/HospitalServices";
+import HospitalAnalytics from "../pages/hospital/HospitalAnalytics";
+import HospitalSettings from "../pages/hospital/HospitalSettings";
+import SuperAdminDashboardLayout from "../layouts/SuperAdminDashboardLayout";
+import SuperAdminOverview from "../pages/super-admin/SuperAdminOverview";
+import SuperAdminAnalytics from "../pages/super-admin/SuperAdminAnalytics";
 
 function DashboardHome({ title }) {
   return (
@@ -25,12 +31,20 @@ function AppRoutes() {
   return (
     <Routes>
       {/* Super Admin */}
-      <Route element={<ProtectedRoute allowedRoles={["super_admin"]} />}>
-        <Route
-          path="/super-admin/dashboard"
-          element={<DashboardHome title="Super Admin Dashboard" />}
-        />
-      </Route>
+   {/* Super Admin */}
+<Route element={<ProtectedRoute allowedRoles={["super_admin"]} />}>
+  <Route element={<SuperAdminDashboardLayout />}>
+    <Route
+      path="/super-admin/dashboard"
+      element={<SuperAdminOverview />}
+    />
+
+    <Route
+      path="/super-admin/analytics"
+      element={<SuperAdminAnalytics />}
+    />
+  </Route>
+</Route>
 
       {/* Hospital Admin and Receptionist */}
       <Route
@@ -50,30 +64,15 @@ function AppRoutes() {
 
          <Route path="/hospital/appointments" element={<HospitalAppointments />} />
 
-          <Route
-            path="/hospital/patients"
-            element={<DashboardHome title="Patients" />}
-          />
+          <Route path="/hospital/patients" element={<HospitalPatients />} />
 
-          <Route
-            path="/hospital/doctors"
-            element={<DashboardHome title="Doctors & Staff" />}
-          />
 
-          <Route
-            path="/hospital/services"
-            element={<DashboardHome title="Services" />}
-          />
+        <Route path="/hospital/doctors" element={<HospitalDoctors />} />
 
-          <Route
-            path="/hospital/analytics"
-            element={<DashboardHome title="Analytics" />}
-          />
+         <Route path="/hospital/services" element={<HospitalServices />} />
 
-          <Route
-            path="/hospital/settings"
-            element={<DashboardHome title="Settings" />}
-          />
+         <Route path="/hospital/analytics" element={<HospitalAnalytics />} />
+         <Route path="/hospital/settings" element={<HospitalSettings />} />
         </Route>
       </Route>
 

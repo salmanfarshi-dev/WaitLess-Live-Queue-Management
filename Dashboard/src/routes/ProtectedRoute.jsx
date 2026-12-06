@@ -19,6 +19,9 @@ function ProtectedRoute({ allowedRoles = [] }) {
   );
 
   const userRole = user?.role;
+console.log("Logged in user:", user);
+console.log("User role:", userRole);
+
 
   useEffect(() => {
     if (initialized && !isAuthenticated) {
