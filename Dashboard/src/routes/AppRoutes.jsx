@@ -13,6 +13,17 @@ import HospitalSettings from "../pages/hospital/HospitalSettings";
 import SuperAdminDashboardLayout from "../layouts/SuperAdminDashboardLayout";
 import SuperAdminOverview from "../pages/super-admin/SuperAdminOverview";
 import SuperAdminAnalytics from "../pages/super-admin/SuperAdminAnalytics";
+import SuperAdminHospitals from "../pages/super-admin/SuperAdminHospitals";
+import SuperAdminUsers from "../pages/super-admin/SuperAdminUsers";
+import SuperAdminSubscriptions from "../pages/super-admin/SuperAdminSubscriptions";
+import SuperAdminSettings from "../pages/super-admin/SuperAdminSettings";
+
+
+
+
+
+
+
 
 function DashboardHome({ title }) {
   return (
@@ -43,6 +54,24 @@ function AppRoutes() {
       path="/super-admin/analytics"
       element={<SuperAdminAnalytics />}
     />
+    <Route
+  path="/super-admin/hospitals"
+  element={<SuperAdminHospitals />}
+/>
+    <Route
+      path="/super-admin/users"
+      element={<SuperAdminUsers />}
+    />
+
+    <Route
+  path="/super-admin/subscriptions"
+  element={<SuperAdminSubscriptions />}
+/>
+<Route
+  path="/super-admin/settings"
+  element={<SuperAdminSettings />}
+/>
+
   </Route>
 </Route>
 
