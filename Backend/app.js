@@ -1,9 +1,9 @@
-
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
 const authRoutes = require("./modules/auth/authRoutes");
+const hospitalRoutes = require("./modules/hospital/hospitalRoutes");
 
 const app = express();
 
@@ -40,5 +40,8 @@ app.get("/", (req, res) => {
 
 // Authentication Routes
 app.use("/api/v1/auth", authRoutes);
+
+// Hospital Routes
+app.use("/api/v1/hospitals", hospitalRoutes);
 
 module.exports = app;
