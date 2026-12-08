@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const {
@@ -6,13 +5,25 @@ const {
   getHospitals,
   updateHospitalStatus,
   createHospitalAdmin,
-  updateStaffStatus
 } = require("./hospitalController");
 
 const {
   createStaff,
   getHospitalStaff,
+  updateStaffStatus,
 } = require("./staffController");
+
+const {
+  createDepartment,
+  getDepartments,
+  updateDepartmentStatus,
+} = require("./departmentController");
+
+const {
+  createDoctorProfile,
+  getHospitalDoctors,
+  updateDoctorProfile,
+} = require("./doctorController");
 
 const { protect } = require("../../middlewares/authMiddleware");
 const authorizeRoles = require("../../middlewares/authorizeRoles");
@@ -33,25 +44,12 @@ router.patch(
   updateHospitalStatus,
 );
 
-router.post(
-  "/:id/admin",
-  authorizeRoles("super_admin"),
-  createHospitalAdmin,
-);
+router.post("/:id/admin", authorizeRoles("super_admin"), createHospitalAdmin);
 
 // Hospital Admin - Staff Management
+router.post("/staff", authorizeRoles("hospital_admin"), createStaff);
 
-router.post(
-  "/staff",
-  authorizeRoles("hospital_admin"),
-  createStaff,
-);
-
-router.get(
-  "/staff",
-  authorizeRoles("hospital_admin"),
-  getHospitalStaff,
-);
+router.get("/staff", authorizeRoles("hospital_admin"), getHospitalStaff);
 
 router.patch(
   "/staff/:id/status",
@@ -59,5 +57,24 @@ router.patch(
   updateStaffStatus,
 );
 
+// Hospital Admin - Department Management
+router.post("/departments", authorizeRoles("hospital_admin"), createDepartment);
 
+router.get("/departments", authorizeRoles("hospital_admin"), getDepartments);
+
+router.patch(
+  "/departments/:id/status",
+  authorizeRoles("hospital_admin"),
+  updateDepartmentStatus,
+);
+
+// Hospital Admin - Doctor Management
+router.post("/doctors", authorizeRoles("hospital_admin"), createDoctorProfile);
+
+router.get("/doctors", authorizeRoles("hospital_admin"), getHospitalDoctors);
+router.patch(
+  "/doctors/:id",
+  authorizeRoles("hospital_admin"),
+  updateDoctorProfile,
+);
 module.exports = router;
