@@ -24,7 +24,10 @@ const {
   getHospitalDoctors,
   updateDoctorProfile,
 } = require("./doctorController");
-
+const {
+  createDoctorSchedule,
+  getDoctorSchedules,
+} = require("./doctorScheduleController");
 const { protect } = require("../../middlewares/authMiddleware");
 const authorizeRoles = require("../../middlewares/authorizeRoles");
 
@@ -76,5 +79,18 @@ router.patch(
   "/doctors/:id",
   authorizeRoles("hospital_admin"),
   updateDoctorProfile,
+);
+
+// Hospital Admin - Doctor Schedule Management
+router.post(
+  "/doctor-schedules",
+  authorizeRoles("hospital_admin"),
+  createDoctorSchedule,
+);
+
+router.get(
+  "/doctors/:doctorProfileId/schedules",
+  authorizeRoles("hospital_admin"),
+  getDoctorSchedules,
 );
 module.exports = router;

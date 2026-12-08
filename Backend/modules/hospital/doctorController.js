@@ -17,7 +17,12 @@ const createDoctorProfile = async (req, res) => {
       availableDays,
     } = req.body;
 
-    if (!userId || !departmentId || !specialization) {
+    if (
+      !userId ||
+      !departmentId ||
+      typeof specialization !== "string" ||
+      !specialization.trim()
+    ) {
       return res.status(400).json({
         success: false,
         message: "Please provide doctor, department, and specialization.",
