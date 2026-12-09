@@ -27,7 +27,11 @@ const {
 const {
   createDoctorSchedule,
   getDoctorSchedules,
+  updateDoctorSchedule,
+  deleteDoctorSchedule,
 } = require("./doctorScheduleController");
+
+
 const { protect } = require("../../middlewares/authMiddleware");
 const authorizeRoles = require("../../middlewares/authorizeRoles");
 
@@ -93,4 +97,18 @@ router.get(
   authorizeRoles("hospital_admin"),
   getDoctorSchedules,
 );
+
+router.patch(
+  "/doctor-schedules/:id",
+  authorizeRoles("hospital_admin"),
+  updateDoctorSchedule,
+);
+
+router.delete(
+  "/doctor-schedules/:id",
+  authorizeRoles("hospital_admin"),
+  deleteDoctorSchedule,
+);
+
+
 module.exports = router;
