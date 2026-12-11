@@ -31,11 +31,24 @@ const {
   deleteDoctorSchedule,
 } = require("./doctorScheduleController");
 
+const {
+  getPublicDoctors,
+  getDoctorAvailability,
+} = require("./doctorAvailabilityController");
 
 const { protect } = require("../../middlewares/authMiddleware");
 const authorizeRoles = require("../../middlewares/authorizeRoles");
 
 const router = express.Router();
+
+// Public doctor availability routes
+
+router.get("/public/doctors", getPublicDoctors);
+
+router.get(
+  "/public/doctors/:doctorProfileId/availability",
+  getDoctorAvailability,
+);
 
 router.use(protect);
 
@@ -54,6 +67,7 @@ router.patch(
 router.post("/:id/admin", authorizeRoles("super_admin"), createHospitalAdmin);
 
 // Hospital Admin - Staff Management
+
 router.post("/staff", authorizeRoles("hospital_admin"), createStaff);
 
 router.get("/staff", authorizeRoles("hospital_admin"), getHospitalStaff);
@@ -65,6 +79,7 @@ router.patch(
 );
 
 // Hospital Admin - Department Management
+
 router.post("/departments", authorizeRoles("hospital_admin"), createDepartment);
 
 router.get("/departments", authorizeRoles("hospital_admin"), getDepartments);
@@ -76,6 +91,7 @@ router.patch(
 );
 
 // Hospital Admin - Doctor Management
+
 router.post("/doctors", authorizeRoles("hospital_admin"), createDoctorProfile);
 
 router.get("/doctors", authorizeRoles("hospital_admin"), getHospitalDoctors);
@@ -86,6 +102,7 @@ router.patch(
 );
 
 // Hospital Admin - Doctor Schedule Management
+
 router.post(
   "/doctor-schedules",
   authorizeRoles("hospital_admin"),

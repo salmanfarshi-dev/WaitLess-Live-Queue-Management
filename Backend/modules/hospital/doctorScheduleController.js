@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 const DoctorProfile = require("./DoctorProfile");
 const DoctorSchedule = require("./DoctorSchedule");
@@ -14,29 +15,76 @@ const DAYS = [
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 
+// Check whether a doctor's active schedule overlaps
+const hasScheduleOverlap = async ({
+  doctorProfileId,
+  hospitalId,
+  day,
+  startTime,
+  endTime,
+  excludeId = null,
+}) => {
+  const query = {
+    doctorProfileId,
+    hospitalId,
+    day,
+    isActive: true,
+    startTime: { $lt: endTime },
+    endTime: { $gt: startTime },
+  };
+
+  if (excludeId) {
+    query._id = { $ne: excludeId };
+  }
+
+  return DoctorSchedule.exists(query);
+};
+
 // Create Doctor Schedule
 const createDoctorSchedule = async (req, res) => {
   try {
     const {
       doctorProfileId,
       day,
+      shiftName,
       startTime,
       endTime,
       slotDuration = 15,
       maxPatients = 20,
     } = req.body;
 
-    if (!doctorProfileId || !day || !startTime || !endTime) {
+    if (
+      !doctorProfileId ||
+      !day ||
+      !shiftName ||
+      !startTime ||
+      !endTime
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Please provide doctor, day, start time, and end time.",
+        message:
+          "Please provide doctor, day, shift name, start time, and end time.",
       });
     }
 
-    if (!mongoose.isValidObjectId(doctorProfileId) || !req.user.hospitalId) {
+    if (
+      !mongoose.isValidObjectId(doctorProfileId) ||
+      !req.user.hospitalId
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid doctor profile or hospital assignment.",
+      });
+    }
+
+    if (
+      typeof shiftName !== "string" ||
+      !shiftName.trim() ||
+      shiftName.trim().length > 50
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Shift name must be between 1 and 50 characters.",
       });
     }
 
@@ -60,6 +108,8 @@ const createDoctorSchedule = async (req, res) => {
     }
 
     if (
+      typeof startTime !== "string" ||
+      typeof endTime !== "string" ||
       !timePattern.test(startTime) ||
       !timePattern.test(endTime) ||
       startTime >= endTime
@@ -87,16 +137,18 @@ const createDoctorSchedule = async (req, res) => {
       });
     }
 
-    const existingSchedule = await DoctorSchedule.findOne({
+    const overlap = await hasScheduleOverlap({
       doctorProfileId,
-      day,
       hospitalId: req.user.hospitalId,
+      day,
+      startTime,
+      endTime,
     });
 
-    if (existingSchedule) {
+    if (overlap) {
       return res.status(409).json({
         success: false,
-        message: "Schedule already exists for this doctor on this day.",
+        message: "This schedule overlaps with another active shift.",
       });
     }
 
@@ -104,6 +156,7 @@ const createDoctorSchedule = async (req, res) => {
       doctorProfileId,
       hospitalId: req.user.hospitalId,
       day,
+      shiftName: shiftName.trim(),
       startTime,
       endTime,
       slotDuration: duration,
@@ -119,7 +172,7 @@ const createDoctorSchedule = async (req, res) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: "Schedule already exists for this doctor on this day.",
+        message: "This shift name already exists for this doctor on this day.",
       });
     }
 
@@ -185,13 +238,28 @@ const getDoctorSchedules = async (req, res) => {
 const updateDoctorSchedule = async (req, res) => {
   try {
     const { id } = req.params;
-    const { day, startTime, endTime, slotDuration, maxPatients, isActive } =
-      req.body;
+
+    const {
+      day,
+      shiftName,
+      startTime,
+      endTime,
+      slotDuration,
+      maxPatients,
+      isActive,
+    } = req.body;
 
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({
         success: false,
         message: "Invalid schedule ID.",
+      });
+    }
+
+    if (!req.user.hospitalId) {
+      return res.status(400).json({
+        success: false,
+        message: "Your account is not assigned to a hospital.",
       });
     }
 
@@ -207,17 +275,44 @@ const updateDoctorSchedule = async (req, res) => {
       });
     }
 
-    if (day !== undefined && !DAYS.includes(day)) {
+    const newDay = day ?? schedule.day;
+    const newShiftName = shiftName ?? schedule.shiftName;
+    const newStartTime = startTime ?? schedule.startTime;
+    const newEndTime = endTime ?? schedule.endTime;
+
+    const newDuration =
+      slotDuration !== undefined
+        ? Number(slotDuration)
+        : schedule.slotDuration;
+
+    const newPatientLimit =
+      maxPatients !== undefined
+        ? Number(maxPatients)
+        : schedule.maxPatients;
+
+    const newIsActive = isActive ?? schedule.isActive;
+
+    if (!DAYS.includes(newDay)) {
       return res.status(400).json({
         success: false,
         message: "Invalid schedule day.",
       });
     }
 
-    const newStartTime = startTime ?? schedule.startTime;
-    const newEndTime = endTime ?? schedule.endTime;
+    if (
+      typeof newShiftName !== "string" ||
+      !newShiftName.trim() ||
+      newShiftName.trim().length > 50
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Shift name must be between 1 and 50 characters.",
+      });
+    }
 
     if (
+      typeof newStartTime !== "string" ||
+      typeof newEndTime !== "string" ||
       !timePattern.test(newStartTime) ||
       !timePattern.test(newEndTime) ||
       newStartTime >= newEndTime
@@ -227,12 +322,6 @@ const updateDoctorSchedule = async (req, res) => {
         message: "Please provide a valid time range in HH:mm format.",
       });
     }
-
-    const newDuration =
-      slotDuration !== undefined ? Number(slotDuration) : schedule.slotDuration;
-
-    const newPatientLimit =
-      maxPatients !== undefined ? Number(maxPatients) : schedule.maxPatients;
 
     if (!Number.isInteger(newDuration) || newDuration < 5) {
       return res.status(400).json({
@@ -248,38 +337,39 @@ const updateDoctorSchedule = async (req, res) => {
       });
     }
 
-    if (isActive !== undefined && typeof isActive !== "boolean") {
+    if (typeof newIsActive !== "boolean") {
       return res.status(400).json({
         success: false,
         message: "isActive must be a boolean value.",
       });
     }
 
-    const newDay = day ?? schedule.day;
-
-    const duplicateSchedule = await DoctorSchedule.findOne({
-      _id: { $ne: id },
-      doctorProfileId: schedule.doctorProfileId,
-      hospitalId: req.user.hospitalId,
-      day: newDay,
-    });
-
-    if (duplicateSchedule) {
-      return res.status(409).json({
-        success: false,
-        message: "Schedule already exists for this doctor on this day.",
+    // Check overlapping shifts only when the updated schedule is active
+    if (newIsActive) {
+      const overlap = await hasScheduleOverlap({
+        doctorProfileId: schedule.doctorProfileId,
+        hospitalId: req.user.hospitalId,
+        day: newDay,
+        startTime: newStartTime,
+        endTime: newEndTime,
+        excludeId: id,
       });
+
+      if (overlap) {
+        return res.status(409).json({
+          success: false,
+          message: "This schedule overlaps with another active shift.",
+        });
+      }
     }
 
     schedule.day = newDay;
+    schedule.shiftName = newShiftName.trim();
     schedule.startTime = newStartTime;
     schedule.endTime = newEndTime;
     schedule.slotDuration = newDuration;
     schedule.maxPatients = newPatientLimit;
-
-    if (isActive !== undefined) {
-      schedule.isActive = isActive;
-    }
+    schedule.isActive = newIsActive;
 
     await schedule.save();
 
@@ -289,6 +379,13 @@ const updateDoctorSchedule = async (req, res) => {
       data: schedule,
     });
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "This shift name already exists for this doctor on this day.",
+      });
+    }
+
     return res.status(500).json({
       success: false,
       message: "Failed to update doctor schedule.",
