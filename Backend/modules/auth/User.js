@@ -26,7 +26,7 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["super_admin", "hospital_admin", "receptionist", "doctor"],
+      enum: ["super_admin", "hospital_admin", "receptionist", "doctor", "patient",],
       default: "hospital_admin",
       required: true,
     },

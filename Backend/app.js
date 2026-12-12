@@ -1,9 +1,12 @@
+
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
 
+// Routes
 const authRoutes = require("./modules/auth/authRoutes");
 const hospitalRoutes = require("./modules/hospital/hospitalRoutes");
+const bookingRoutes = require("./modules/booking/bookingRoutes");
 
 const app = express();
 
@@ -22,7 +25,7 @@ app.use(
       return callback(new Error("Not allowed by CORS"));
     },
     credentials: true,
-  })
+  }),
 );
 
 // Middleware
@@ -43,5 +46,8 @@ app.use("/api/v1/auth", authRoutes);
 
 // Hospital Routes
 app.use("/api/v1/hospitals", hospitalRoutes);
+
+// Appointment Booking Routes
+app.use("/api/v1/appointments", bookingRoutes);
 
 module.exports = app;

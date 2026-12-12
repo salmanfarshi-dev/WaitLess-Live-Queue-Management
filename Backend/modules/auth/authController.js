@@ -77,11 +77,13 @@ const register = async (req, res) => {
       });
     }
 
-    const user = await User.create({
-      name: normalizedName,
-      email: normalizedEmail,
-      password,
-    });
+  const user = await User.create({
+  name: normalizedName,
+  email: normalizedEmail,
+  password,
+  role: "patient",
+  hospitalId: null,
+});
 
     const existingRefreshToken = req.cookies?.waitless_refresh_token;
 
